@@ -1,0 +1,10 @@
+body{margin:0;font-family:system-ui,sans-serif;background:#f3f7f6;color:#17302c;line-height:1.5}
+main{max-width:720px;margin:auto;padding:16px}
+h1{color:#0f6b5c}
+article,section{background:#fff;border:1px solid #cfe0dc;border-radius:8px;padding:12px;margin:10px 0}
+input,select,button{font:inherit;padding:6px 10px;margin:3px;border:1px solid #9bbbb4;border-radius:6px}
+button{background:#0f6b5c;color:#fff;cursor:pointer}
+#chat{height:160px;overflow:auto}
+pre{overflow:auto;white-space:pre-wrap}
+[hidden]{display:none}
+main>article button,#isi button{display:none}

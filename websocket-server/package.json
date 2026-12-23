@@ -1,0 +1,1 @@
+{"name":"nugasyuk-web","type":"module","scripts":{"start":"node server.js","test":"vitest run --root ..","build":"node --check server.js && node --check ../frontend/public/app.js && node --check ../frontend/public/render.js"},"dependencies":{"express":"^4.21.0","ws":"^8.18.0"},"devDependencies":{"vitest":"^2.1.0"}}

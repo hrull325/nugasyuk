@@ -1,0 +1,12 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar tempat (CSR)</title><link rel="stylesheet" href="/style.css"></head>
+<body><main><a href="/">Beranda</a><h1>Daftar tempat (CSR)</h1><div id="isi">Memuat data...</div></main>
+<script type="module">
+import { kartu } from "/render.js";
+const isi = document.getElementById("isi");
+try {
+  const r = await fetch("http://localhost:8000/api/tempat");
+  if (!r.ok) throw new Error();
+  isi.innerHTML = kartu(await r.json());
+} catch { isi.textContent = "Data gagal diambil. Pastikan backend menyala."; }
+</script></body></html>
