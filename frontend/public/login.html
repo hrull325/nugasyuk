@@ -1,0 +1,30 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masuk NugasYuk</title><link rel="stylesheet" href="/style.css"></head><body class="masuk">
+<section class="kartu"><div class="topi">🎓</div><h1>Selamat datang!</h1><p>Cari tempat nugas, lebih mudah dan cepat.</p>
+<div class="tab"><button type="button" data-mode="login" class="aktif">Masuk</button><button type="button" data-mode="register">Daftar</button></div>
+<form id="akun"><input name="username" placeholder="Username" required><input name="password" type="password" placeholder="Password" required>
+<label><input type="checkbox" id="lihat"> Tampilkan password</label><button id="tombol">Masuk</button></form>
+<p id="info" role="status"></p><a href="/">Lihat tempat tanpa masuk</a></section>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+let mode = "login";
+document.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("aktif", x === b));
+  $("#tombol").textContent = b.textContent;
+});
+$("#lihat").onchange = (e) => { $("[name=password]").type = e.target.checked ? "text" : "password"; };
+const kirim = (path, body) => fetch("http://localhost:8000/api/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+$("#akun").onsubmit = async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target));
+  try {
+    let r = await kirim(mode, body);
+    if (r.ok && mode === "register") r = await kirim("login", body);
+    const data = await r.json();
+    if (!r.ok) throw new Error(Array.isArray(data.detail) ? "Username min. 3 huruf tanpa spasi, password min. 6 karakter" : data.detail);
+    sessionStorage.setItem("user", JSON.stringify(data));
+    location.href = data.role === "admin" ? "/#dashboard" : "/";
+  } catch (err) { $("#info").textContent = err.message; }
+};
+</script></body></html>

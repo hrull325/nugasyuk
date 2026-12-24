@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from data_access.models import AuditLog, Favorit, Tempat, Ulasan, User
 
 
@@ -24,6 +24,10 @@ class Repository:
     def favorit_of(self, user_id):
         return self.db.scalars(select(Favorit.tempat_id).where(Favorit.user_id == user_id)).all()
 
+    def jumlah(self):
+        return {"jumlah_pengguna": self.db.scalar(select(func.count(User.id))),
+                "jumlah_ulasan": self.db.scalar(select(func.count(Ulasan.id)))}
+
     def logs(self, limit=50):
         return self.db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(limit)).all()
 
@@ -36,3 +40,4 @@ class Repository:
     def delete(self, obj):
         self.db.delete(obj)
         self.db.commit()
+        

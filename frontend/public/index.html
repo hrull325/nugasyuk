@@ -1,23 +1,35 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NugasYuk</title><link rel="stylesheet" href="/style.css"></head><body><main>
-<h1>NugasYuk</h1><p>Cari tempat nugas yang pas. <a href="/csr">Versi CSR</a> | <a href="/ssr">Versi SSR</a></p>
-<p id="info" role="status"></p>
-<section><form id="akun"><input name="username" placeholder="Username" required><input name="password" type="password" placeholder="Password" required>
-<button name="aksi" value="login">Masuk</button><button name="aksi" value="register">Daftar</button><button type="button" id="keluar">Keluar</button></form></section>
-<form id="cari"><input name="q" placeholder="Nama atau daerah"><input name="max_harga" type="number" min="0" placeholder="Harga maksimal">
+<title>NugasYuk</title><link rel="stylesheet" href="/style.css"></head><body class="app">
+<aside><strong>🎓 NugasYuk</strong>
+<a href="#beranda">🏠 Beranda</a><a href="#favorit" class="anggota">❤️ Favorit</a><a href="#obrolan">💬 Obrolan</a>
+<a href="#dashboard" class="admin">📊 Dashboard</a><a href="#kelola" class="admin">📍 Kelola Tempat</a><a href="#laporan" class="admin">📈 Laporan</a>
+<a href="/login.html" id="menuLogin">🔑 Masuk</a><a href="#" id="keluar" class="anggota">🚪 Keluar</a></aside>
+<main><p id="siapa"></p><p id="info" role="status"></p>
+
+<div data-hal="beranda favorit">
+<div class="hero" data-hal="beranda"><h1>Cari tempat nugas sekarang juga!</h1><p>Temukan tempat yang cocok untuk tugas kelompokmu.</p><p><a href="/csr">Versi CSR</a> | <a href="/ssr">Versi SSR</a></p></div>
+<form id="cari" data-hal="beranda"><input name="q" placeholder="🔍 Cari nama atau daerah"><input name="max_harga" type="number" min="0" placeholder="Harga maksimal">
 <select name="urut"><option value="cocok">Paling cocok</option><option value="murah">Termurah</option><option value="rating">Rating tertinggi</option></select>
-<label><input type="checkbox" name="wifi" value="true">WiFi</label><label><input type="checkbox" name="colokan" value="true">Colokan</label>
-<button>Cari</button><button type="button" id="fav">Favorit saya</button></form>
-<div id="daftar"></div>
+<label><input type="checkbox" name="wifi" value="true">WiFi</label><label><input type="checkbox" name="colokan" value="true">Colokan</label><button>Cari</button></form>
+<h2 id="judul"></h2><div id="daftar"></div>
 <section id="detail" hidden><h2 id="nama"></h2><p id="grade"></p><a id="maps" target="_blank" rel="noopener">Buka di Google Maps</a>
 <button id="simpan">Simpan / hapus favorit</button><ul id="ulasan"></ul>
 <form id="formUlasan"><input name="rating" type="number" min="1" max="5" placeholder="Rating 1-5" required><input name="komentar" placeholder="Komentar" required>
-<button name="aksi" value="POST">Kirim ulasan</button><button name="aksi" value="PUT">Ubah ulasanku</button><button type="button" id="hapusUlasan">Hapus ulasanku</button></form></section>
-<section><h2>Obrolan langsung</h2><p><span id="status">Menghubungkan...</span> | Online: <span id="online">0</span></p><p id="push"></p>
+<button value="POST">Kirim ulasan</button><button value="PUT">Ubah ulasanku</button><button type="button" id="hapusUlasan">Hapus ulasanku</button></form></section>
+</div>
+
+<section data-hal="obrolan"><h2>Obrolan langsung</h2><p><span id="status">Menghubungkan...</span> | Online: <span id="online">0</span></p><p id="push"></p>
 <div id="chat"></div><form id="kirim"><input name="teks" placeholder="Tulis pesan" maxlength="200" required><button>Kirim</button></form></section>
-<section id="admin" hidden><h2>Admin</h2><p id="statistik"></p>
+
+<div data-hal="dashboard"><h1>Dashboard Admin</h1>
+<div class="statistik"><p>📍 Total Tempat<b id="nTempat">-</b></p><p>👥 Total Pengguna<b id="nUser">-</b></p><p>⭐ Total Ulasan<b id="nUlasan">-</b></p></div>
+<section><h2>Aktivitas terbaru</h2><ul id="aktivitas"></ul></section></div>
+
+<section data-hal="kelola"><h2>Kelola Tempat</h2>
 <form id="formTempat"><input name="id" type="number" placeholder="ID (kosong = baru)"><input name="nama" placeholder="Nama" required><input name="alamat" placeholder="Alamat" required>
 <input name="jam_buka" placeholder="Jam buka" required><input name="harga" type="number" placeholder="Harga" required>
 <label><input type="checkbox" name="wifi">WiFi</label><label><input type="checkbox" name="colokan">Colokan</label><button>Simpan tempat</button></form>
-<input id="idHapus" type="number" placeholder="ID dihapus"><button id="hapus">Hapus tempat</button><button id="lapor">Laporan</button><button id="audit">Audit log</button><pre id="hasil"></pre></section>
+<input id="idHapus" type="number" placeholder="ID dihapus"><button id="hapus">Hapus tempat</button><ul id="daftarId"></ul></section>
+
+<section data-hal="laporan"><h2>Laporan</h2><button id="lapor">Peringkat tempat</button><button id="audit">Audit log</button><pre id="hasil"></pre></section>
 </main><script type="module" src="/app.js"></script></body></html>

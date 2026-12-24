@@ -2,7 +2,8 @@ import { kartu } from "/render.js";
 
 const API = "http://localhost:8000/api";
 const $ = (id) => document.getElementById(id);
-let user = JSON.parse(sessionStorage.getItem("user") || "null");
+const user = JSON.parse(sessionStorage.getItem("user") || "null");
+const admin = user?.role === "admin";
 let dipilih = null;
 
 async function api(path, method = "GET", body) {
@@ -18,16 +19,44 @@ const aman = (fn) => async (e) => {
   try { $("info").textContent = ""; await fn(e); }
   catch (err) { $("info").textContent = err.message; alert(err.message); }
 };
+const isiList = (id, teks) => $(id).replaceChildren(...teks.map((t) => Object.assign(document.createElement("li"), { textContent: t })));
+
+// Menu sesuai peran
+document.querySelectorAll(".admin").forEach((el) => { el.hidden = !admin; });
+document.querySelectorAll(".anggota").forEach((el) => { el.hidden = !user; });
+$("menuLogin").hidden = Boolean(user);
+$("siapa").textContent = user ? "👤 " + user.username : "👤 Tamu";
+$("keluar").onclick = (e) => { e.preventDefault(); sessionStorage.clear(); location.href = "/login.html"; };
 
 async function muat() {
+  const fav = location.hash === "#favorit" && user;
   const q = new URLSearchParams([...new FormData($("cari"))].filter(([, v]) => v));
-  $("daftar").innerHTML = kartu(await api("/tempat?" + q));
-  $("admin").hidden = user?.role !== "admin";
-  if (user?.role === "admin") {
-    const l = await api("/laporan");
-    $("statistik").textContent = `Jumlah tempat: ${l.jumlah_tempat}. Teratas: ${l.peringkat[0]?.nama || "-"}`;
-  }
+  const data = await api(fav ? "/favorit" : "/tempat?" + q);
+  $("judul").textContent = fav ? "Tempat favoritmu" : "Rekomendasi tempat";
+  $("daftar").innerHTML = kartu(data);
+  isiList("daftarId", data.map((t) => `ID ${t.id}: ${t.nama}`));
 }
+
+async function dashboard() {
+  const l = await api("/laporan");
+  $("nTempat").textContent = l.jumlah_tempat;
+  $("nUser").textContent = l.jumlah_pengguna;
+  $("nUlasan").textContent = l.jumlah_ulasan;
+  const a = await api("/audit");
+  const aktivitas = a.riwayat.filter((r) => !r.endpoint.startsWith("GET")).slice(0, 5)
+    .map((r) => `${r.endpoint} (${r.status}), ${r.waktu.replace("T", " ")}`);
+  isiList("aktivitas", aktivitas.length ? aktivitas : ["Belum ada perubahan data terbaru"]);
+}
+
+function buka() {
+  let h = location.hash.slice(1) || "beranda";
+  if (!admin && ["dashboard", "kelola", "laporan"].includes(h)) h = "beranda";
+  document.querySelectorAll("[data-hal]").forEach((el) => { el.hidden = !el.dataset.hal.split(" ").includes(h); });
+  document.querySelectorAll("aside a").forEach((a) => a.classList.toggle("aktif", a.hash === "#" + h));
+  $("detail").hidden = true;
+  aman(h === "dashboard" ? dashboard : muat)();
+}
+window.addEventListener("hashchange", buka);
 
 async function detail(id) {
   const t = await api("/tempat/" + id);
@@ -37,21 +66,12 @@ async function detail(id) {
   $("maps").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t.nama + " " + t.alamat);
   $("ulasan").replaceChildren(...t.ulasan.map((u) => Object.assign(document.createElement("li"), { textContent: `${u.rating}/5: ${u.komentar}` })));
   $("grade").textContent = "Menilai...";
+  $("detail").scrollIntoView({ behavior: "smooth" });
   const g = await api(`/tempat/${id}/grade`);
   $("grade").textContent = `Grade ${g.grade} (${g.similarity_score}). ${g.notes}`;
 }
 
-$("akun").onsubmit = aman(async (e) => {
-  const body = Object.fromEntries(new FormData(e.target));
-  if (e.submitter.value === "register") await api("/register", "POST", body);
-  user = await api("/login", "POST", body);
-  sessionStorage.setItem("user", JSON.stringify(user));
-  $("info").textContent = "Masuk sebagai " + user.username;
-  await muat();
-});
-$("keluar").onclick = () => { sessionStorage.clear(); location.reload(); };
 $("cari").onsubmit = aman(muat);
-$("fav").onclick = aman(async () => { $("daftar").innerHTML = kartu(await api("/favorit")); });
 $("daftar").onclick = aman(async (e) => { if (e.target.dataset.id) await detail(e.target.dataset.id); });
 $("simpan").onclick = aman(async () => alert((await api(`/tempat/${dipilih}/favorit`, "POST")).favorit ? "Disimpan" : "Dihapus dari favorit"));
 $("formUlasan").onsubmit = aman(async (e) => {
@@ -74,6 +94,7 @@ $("hapus").onclick = aman(async () => { await api("/tempat/" + Number($("idHapus
 $("lapor").onclick = aman(async () => { $("hasil").textContent = JSON.stringify(await api("/laporan"), null, 2); });
 $("audit").onclick = aman(async () => { $("hasil").textContent = JSON.stringify(await api("/audit"), null, 2); });
 
+// Obrolan WebSocket
 const tulis = (p) => {
   $("chat").append(Object.assign(document.createElement("div"), { textContent: `[${p.waktu}] ${p.nama}: ${p.teks}` }));
   $("chat").scrollTop = $("chat").scrollHeight;
@@ -94,4 +115,5 @@ $("kirim").onsubmit = (e) => {
   ws.send(JSON.stringify({ nama: user?.username, teks: new FormData(e.target).get("teks") }));
   e.target.reset();
 };
-aman(muat)();
+
+buka();
