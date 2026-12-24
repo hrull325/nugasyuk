@@ -101,9 +101,10 @@ def grade(id: int, s=Depends(get_service)):
 
 @router.get("/laporan", dependencies=[Depends(admin_only)])
 def laporan(s=Depends(get_service)):
-    return ReportGenerator().generate(s.daftar())
+    return {**ReportGenerator().generate(s.daftar()), **s.repo.jumlah()}
 
 
 @router.get("/laporan.csv", dependencies=[Depends(admin_only)])
 def laporan_csv(s=Depends(get_service)):
     return Response(CsvExporter().export(s.daftar()), media_type="text/csv")
+
